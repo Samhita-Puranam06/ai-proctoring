@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Proctoring Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .start { background: green; color: white; }
+        .stop { background: red; color: white; }
+
+        img {
+            margin-top: 20px;
+            width: 720px;
+            border: 4px solid #22c55e;
+        }
+
+        canvas {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>🤖 AI Proctoring Dashboard</h1>
+
+<button class="start" onclick="start()">Start</button>
+<button class="stop" onclick="stop()">Stop</button>
+
+<br>
+
+<img id="video" src="">
+
+<h2>Violations: <span id="violations">0</span></h2>
+
+<canvas id="chart" width="400" height="200"></canvas>
+
+<script>
+function start() {
+    fetch('/start');
+    document.getElementById("video").src = "/video";
+}
+
+function stop() {
+    fetch('/stop');
+    document.getElementById("video").src = "";
+}
+
+const ctx = document.getElementById('chart').getContext('2d');
+
+const chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: [],
+        datasets: [{
+            label: 'Violations',
+            data: [],
+            borderWidth: 2
+        }]
+    }
+});
+
+function updateStats() {
+    fetch('/stats')
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("violations").innerText = data.violations;
+
+        chart.data.labels = data.history.map((_, i) => i);
+        chart.data.datasets[0].data = data.history;
+        chart.update();
+    });
+}
+
+setInterval(updateStats, 1000);
+</script>
+
+</body>
+</html>
